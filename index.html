@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Management System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      width: 500px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    button {
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .add-btn {
+      background: #007bff;
+      color: white;
+    }
+
+    .add-btn:hover {
+      background: #0056b3;
+    }
+
+    .contact-list {
+      margin-top: 20px;
+    }
+
+    .contact {
+      background: #fafafa;
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .contact-info {
+      flex: 1;
+    }
+
+    .contact-info p {
+      margin: 3px 0;
+      color: #444;
+    }
+
+    .actions button {
+      margin-left: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .edit-btn {
+      background: #ffc107;
+      color: #fff;
+      border: none;
+    }
+
+    .edit-btn:hover {
+      background: #e0a800;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: #fff;
+      border: none;
+    }
+
+    .delete-btn:hover {
+      background: #a71d2a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📇 Contact Management</h1>
+
+    <form id="contactForm">
+      <input type="text" id="name" placeholder="Enter Name" required>
+      <input type="text" id="phone" placeholder="Enter Phone Number" required>
+      <input type="email" id="email" placeholder="Enter Email" required>
+      <button type="submit" class="add-btn">Add Contact</button>
+    </form>
+
+    <div class="contact-list" id="contactList"></div>
+  </div>
+
+  <script>
+    let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+    let editIndex = -1;
+
+    const contactForm = document.getElementById("contactForm");
+    const contactList = document.getElementById("contactList");
+
+    function renderContacts() {
+      contactList.innerHTML = "";
+      contacts.forEach((contact, index) => {
+        const contactDiv = document.createElement("div");
+        contactDiv.classList.add("contact");
+
+        contactDiv.innerHTML = `
+          <div class="contact-info">
+            <p><strong>${contact.name}</strong></p>
+            <p>📞 ${contact.phone}</p>
+            <p>📧 ${contact.email}</p>
+          </div>
+          <div class="actions">
+            <button class="edit-btn" onclick="editContact(${index})">Edit</button>
+            <button class="delete-btn" onclick="deleteContact(${index})">Delete</button>
+          </div>
+        `;
+        contactList.appendChild(contactDiv);
+      });
+    }
+
+    contactForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const phone = document.getElementById("phone").value;
+      const email = document.getElementById("email").value;
+
+      if (editIndex === -1) {
+        contacts.push({ name, phone, email });
+      } else {
+        contacts[editIndex] = { name, phone, email };
+        editIndex = -1;
+        contactForm.querySelector("button").textContent = "Add Contact";
+      }
+
+      localStorage.setItem("contacts", JSON.stringify(contacts));
+      contactForm.reset();
+      renderContacts();
+    });
+
+    function editContact(index) {
+      const contact = contacts[index];
+      document.getElementById("name").value = contact.name;
+      document.getElementById("phone").value = contact.phone;
+      document.getElementById("email").value = contact.email;
+      editIndex = index;
+      contactForm.querySelector("button").textContent = "Update Contact";
+    }
+
+    function deleteContact(index) {
+      contacts.splice(index, 1);
+      localStorage.setItem("contacts", JSON.stringify(contacts));
+      renderContacts();
+    }
+
+    renderContacts();
+  </script>
+</body>
+</html>
